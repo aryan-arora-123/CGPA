@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>catchyourfriend.com</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #2d3748;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: slideDown 0.8s ease-out;
+    }
+
+    .header h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #e2e8f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.2rem;
+      font-weight: 300;
+    }
+
+    .dashboard-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+      padding: 30px;
+      animation: slideUp 0.8s ease-out;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .controls-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+      gap: 15px;
+      margin-bottom: 30px;
+      align-items: end;
+    }
+
+    .search-container {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .select-input {
+      padding: 14px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 14px;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-input:focus, .select-input:hover {
+      border-color: #667eea;
+      background: white;
+      transform: translateY(-2px);
+    }
+
+    .apply-btn {
+      padding: 16px 24px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .apply-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding: 20px 25px;
+      background: linear-gradient(45deg, #f8fafc, #e2e8f0);
+      border-radius: 16px;
+      border-left: 5px solid #667eea;
+    }
+
+    .stats-item {
+      text-align: center;
+    }
+
+    .stats-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #667eea;
+      display: block;
+    }
+
+    .stats-label {
+      font-size: 0.9rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .table-container {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: linear-gradient(45deg, #2d3748, #4a5568);
+      color: white;
+      padding: 20px 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      position: relative;
+    }
+
+    th:hover {
+      background: linear-gradient(45deg, #4a5568, #2d3748);
+    }
+
+    th i {
+      margin-left: 8px;
+      opacity: 0.7;
+    }
+
+    td {
+      padding: 18px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: all 0.3s ease;
+    }
+
+    tr:hover {
+      background: linear-gradient(90deg, #f8fafc, #e2e8f0);
+      transform: scale(1.01);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .reg-number {
+      font-weight: 700;
+      color: #667eea;
+      font-family: 'Courier New', monospace;
+    }
+
+    .student-name {
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    .cgpa {
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 20px;
+      color: white;
+      font-size: 14px;
+    }
+
+    .cgpa.excellent { background: linear-gradient(45deg, #10b981, #059669); }
+    .cgpa.good { background: linear-gradient(45deg, #3b82f6, #1d4ed8); }
+    .cgpa.average { background: linear-gradient(45deg, #f59e0b, #d97706); }
+    .cgpa.below-average { background: linear-gradient(45deg, #ef4444, #dc2626); }
+
+    .department-tag {
+      display: inline-block;
+      padding: 6px 12px;
+      background: linear-gradient(45deg, #8b5cf6, #7c3aed);
+      color: white;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .semester-badge {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .page-btn {
+      width: 45px;
+      height: 45px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      color: #64748b;
+    }
+
+    .page-btn:hover, .page-btn.active {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+    }
+
+    .loading i {
+      font-size: 3rem;
+      animation: spin 1s linear infinite;
+      color: #667eea;
+      margin-bottom: 20px;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+    }
+
+    .no-results i {
+      font-size: 4rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .floating-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .floating-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .circle-1 { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+    .circle-2 { width: 120px; height: 120px; top: 60%; right: 15%; animation-delay: 2s; }
+    .circle-3 { width: 60px; height: 60px; bottom: 20%; left: 20%; animation-delay: 4s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    @media (max-width: 768px) {
+      .controls-section {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      
+      .header h1 {
+        font-size: 2.5rem;
+      }
+      
+      table {
+        font-size: 14px;
+      }
+      
+      th, td {
+        padding: 12px 8px;
+      }
+    }
+
+    .excellence-indicator {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(45deg, #fbbf24, #f59e0b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: white;
+      font-weight: bold;
+    }
+
+    .student-row {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating background elements -->
+  <div class="floating-elements">
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-graduation-cap"></i> Catch your friend</h1>
+      <p>Manipal Institute Of Technology</p>
+    </div>
+
+    <div class="dashboard-card">
+      <!-- Statistics Bar -->
+      <div class="stats-bar">
+        <div class="stats-item">
+          <span class="stats-number" id="totalStudents">-</span>
+          <span class="stats-label">Total Students</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-number" id="avgCGPA">-</span>
+          <span class="stats-label">Average CGPA</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-number" id="topPerformers">-</span>
+          <span class="stats-label">Top Performers (9.0+)</span>
+        </div>
+        <div class="stats-item">
+          <span class="stats-number" id="activeDepts">-</span>
+          <span class="stats-label">Departments</span>
+        </div>
+      </div>
+
+      <!-- Enhanced Controls -->
+      <div class="controls-section">
+        <div class="search-container">
+          <input type="text" id="searchBox" class="search-input" placeholder="Search students by name or registration number...">
+          <i class="fas fa-search search-icon"></i>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Semester</label>
+          <select id="semesterFilter" class="select-input">
+            <option value="">All Semesters</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Department</label>
+          <select id="departmentFilter" class="select-input">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select id="sortBy" class="select-input">
+            <option value="CGPA">CGPA</option>
+            <option value="Student_Name">Name</option>
+            <option value="Registration_Number">Reg No</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Order</label>
+          <select id="sortOrder" class="select-input">
+            <option value="desc">High to Low</option>
+            <option value="asc">Low to High</option>
+          </select>
+        </div>
+
+        <button class="apply-btn" onclick="loadStudents()">
+          <i class="fas fa-filter"></i> Apply
+        </button>
+      </div>
+
+      <!-- Enhanced Table -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable('Registration_Number')">
+                <i class="fas fa-id-card"></i> Registration No
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Student_Name')">
+                <i class="fas fa-user"></i> Student Name
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Section')">
+                <i class="fas fa-users"></i> Section
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Roll_No')">
+                <i class="fas fa-hashtag"></i> Roll No
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Course')">
+                <i class="fas fa-book"></i> Course
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Semester')">
+                <i class="fas fa-calendar"></i> Semester
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('Department')">
+                <i class="fas fa-building"></i> Department
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th onclick="sortTable('CGPA')">
+                <i class="fas fa-trophy"></i> CGPA
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="studentsTable">
+            <tr>
+              <td colspan="8" class="loading">
+                <i class="fas fa-spinner"></i>
+                <div>Loading student data...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Enhanced Pagination -->
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+  <script>
+    const API_BASE_URL = 'http://localhost:3000/api/students'; // IMPORTANT: Adjust if your server port is different
+    const limit = 10;
+    let currentPage = 1;
+
+    // --- Data Fetching Functions ---
+
+    async function fetchStudents(page = 1) {
+      currentPage = page;
+      const tableBody = document.getElementById("studentsTable");
+      tableBody.innerHTML = `<tr><td colspan="8" class="loading"><i class="fas fa-spinner"></i><div>Loading student data...</div></td></tr>`;
+
+      const search = document.getElementById("searchBox").value;
+      const semester = document.getElementById("semesterFilter").value;
+      const department = document.getElementById("departmentFilter").value;
+      const sortBy = document.getElementById("sortBy").value;
+      const sortOrder = document.getElementById("sortOrder").value;
+
+      const params = new URLSearchParams({
+        search, semester, department, sortBy, order: sortOrder, page, limit
+      });
+
+      try {
+        const response = await fetch(`${API_BASE_URL}?${params.toString()}`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        renderTable(data.students);
+        renderPagination(data.total);
+      } catch (error) {
+        console.error("Failed to load students:", error);
+        tableBody.innerHTML = `<tr><td colspan="8" class="no-results"><div><i class="fas fa-server"></i> Error loading data. Please ensure the backend server is running.</div></td></tr>`;
+      }
+    }
+
+    async function fetchFilters() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/filters`);
+        const data = await response.json();
+        const semesterSelect = document.getElementById("semesterFilter");
+        const departmentSelect = document.getElementById("departmentFilter");
+
+        data.semesters.sort((a, b) => a - b).forEach(s => {
+          semesterSelect.appendChild(new Option(`Semester ${s}`, s));
+        });
+        data.departments.sort().forEach(d => {
+          departmentSelect.appendChild(new Option(d, d));
+        });
+      } catch (error) {
+        console.error("Failed to load filters:", error);
+      }
+    }
+
+    async function fetchStats() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/stats`);
+        const stats = await response.json();
+        document.getElementById("totalStudents").textContent = stats.totalStudents;
+        document.getElementById("avgCGPA").textContent = stats.avgCGPA;
+        document.getElementById("topPerformers").textContent = stats.topPerformers;
+        document.getElementById("activeDepts").textContent = stats.departmentCount;
+      } catch (error) {
+        console.error("Failed to fetch stats:", error);
+      }
+    }
+
+    // --- UI Rendering Functions ---
+
+    function getCGPAClass(cgpa) {
+      if (cgpa >= 9.0) return 'excellent';
+      if (cgpa >= 8.5) return 'good';
+      if (cgpa >= 7.5) return 'average';
+      return 'below-average';
+    }
+
+    function renderTable(students) {
+      const tableBody = document.getElementById("studentsTable");
+      if (!students || students.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="8" class="no-results"><i class="fas fa-search"></i><div>No students found matching your criteria.</div></td></tr>`;
+        return;
+      }
+      tableBody.innerHTML = students.map(s => `
+        <tr class="student-row">
+          <td class="reg-number">${s.Registration_Number}</td>
+          <td class="student-name">
+            ${s.Student_Name}
+            ${parseFloat(s.CGPA) >= 9.5 ? '<div class="excellence-indicator"><i class="fas fa-star"></i></div>' : ''}
+          </td>
+          <td><span class="semester-badge">${s.Section || "-"}</span></td>
+          <td>${s.Roll_No || "-"}</td>
+          <td>${s.Course || "-"}</td>
+          <td><span class="semester-badge">Sem ${s.Semester || "-"}</span></td>
+          <td><span class="department-tag">${s.Department || "-"}</span></td>
+          <td><span class="cgpa ${getCGPAClass(parseFloat(s.CGPA))}">${s.CGPA}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPagination(total) {
+      const totalPages = Math.ceil(total / limit);
+      const pagination = document.getElementById("pagination");
+      if (totalPages <= 1) {
+        pagination.innerHTML = "";
+        return;
+      }
+
+      let paginationHTML = '';
+      if (currentPage > 1) {
+        paginationHTML += `<button class="page-btn" onclick="fetchStudents(${currentPage - 1})"><i class="fas fa-chevron-left"></i></button>`;
+      }
+
+      const pagesToShow = 5;
+      let startPage = Math.max(1, currentPage - Math.floor(pagesToShow / 2));
+      let endPage = Math.min(totalPages, startPage + pagesToShow - 1);
+      if (endPage - startPage + 1 < pagesToShow) {
+        startPage = Math.max(1, endPage - pagesToShow + 1);
+      }
+
+      if (startPage > 1) {
+        paginationHTML += `<button class="page-btn" onclick="fetchStudents(1)">1</button>`;
+        if (startPage > 2) paginationHTML += `...`;
+      }
+      for (let i = startPage; i <= endPage; i++) {
+        paginationHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="fetchStudents(${i})">${i}</button>`;
+      }
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) paginationHTML += `...`;
+        paginationHTML += `<button class="page-btn" onclick="fetchStudents(${totalPages})">${totalPages}</button>`;
+      }
+
+      if (currentPage < totalPages) {
+        paginationHTML += `<button class="page-btn" onclick="fetchStudents(${currentPage + 1})"><i class="fas fa-chevron-right"></i></button>`;
+      }
+      pagination.innerHTML = paginationHTML;
+    }
+
+    // --- Event Handlers ---
+
+    function handleSort(column) {
+      const sortBySelect = document.getElementById("sortBy");
+      const sortOrderSelect = document.getElementById("sortOrder");
+      if (sortBySelect.value === column) {
+        sortOrderSelect.value = sortOrderSelect.value === "asc" ? "desc" : "asc";
+      } else {
+        sortBySelect.value = column;
+        sortOrderSelect.value = "desc";
+      }
+      fetchStudents(1);
+    }
+
+    // Debounce search input to avoid excessive API calls
+    let typingTimer;
+    document.getElementById("searchBox").addEventListener("input", () => {
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => fetchStudents(1), 300);
+    });
+
+    // Add event listeners to controls
+    document.getElementById("semesterFilter").addEventListener("change", () => fetchStudents(1));
+    document.getElementById("departmentFilter").addEventListener("change", () => fetchStudents(1));
+    document.querySelector(".apply-btn").addEventListener("click", () => fetchStudents(1));
+
+    // --- Initialization ---
+
+    function init() {
+      fetchStats();
+      fetchFilters();
+      fetchStudents();
+    }
+
+    // Run initialization on page load
+    document.addEventListener("DOMContentLoaded", init);
+  </script>

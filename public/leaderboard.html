@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaderboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { margin-bottom: 20px; }
+    input, select { margin: 5px; padding: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { cursor: pointer; background: #f2f2f2; }
+    .pagination { margin-top: 20px; }
+    .pagination button { margin: 2px; padding: 5px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Leaderboard</h1>
+
+  <!-- Search -->
+  <input type="text" id="searchBox" placeholder="Search by Name or Registration No.">
+
+  <!-- Filters -->
+  <select id="semesterFilter">
+    <option value="">All Semesters</option>
+  </select>
+  <select id="departmentFilter">
+    <option value="">All Departments</option>
+  </select>
+
+  <!-- Sort -->
+  <select id="sortBy">
+    <option value="CGPA">CGPA</option>
+    <option value="Student_Name">Name</option>
+    <option value="Registration_Number">Reg No</option>
+  </select>
+  <select id="sortOrder">
+    <option value="desc">Descending</option>
+    <option value="asc">Ascending</option>
+  </select>
+
+  <button onclick="loadLeaderboard()">Apply</button>
+
+  <!-- Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Reg No</th>
+        <th>Name</th>
+        <th>Semester</th>
+        <th>Department</th>
+        <th>CGPA</th>
+      </tr>
+    </thead>
+    <tbody id="leaderboardTable"></tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+
+  <script>
+    let currentPage = 1;
+    const limit = 10;
+
+    // Load filters from backend
+    async function loadFilters() {
+      const res = await fetch("/api/students/filters"); // reuse filters endpoint
+      const data = await res.json();
+
+      const semesterSelect = document.getElementById("semesterFilter");
+      const departmentSelect = document.getElementById("departmentFilter");
+
+      data.semesters.forEach(s => {
+        let opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = "Semester " + s;
+        semesterSelect.appendChild(opt);
+      });
+
+      data.departments.forEach(d => {
+        let opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        departmentSelect.appendChild(opt);
+      });
+    }
+
+    // Load leaderboard
+    async function loadLeaderboard(page = 1) {
+      currentPage = page;
+
+      const search = document.getElementById("searchBox").value;
+      const semester = document.getElementById("semesterFilter").value;
+      const department = document.getElementById("departmentFilter").value;
+      const sortBy = document.getElementById("sortBy").value;
+      const sortOrder = document.getElementById("sortOrder").value;
+
+      const query = new URLSearchParams({
+        search,
+        semester,
+        department,
+        sortBy,
+        sortOrder,
+        page,
+        limit
+      });
+
+      const res = await fetch(`/api/leaderboard?${query.toString()}`);
+      const data = await res.json();
+
+      // Render table
+      const table = document.getElementById("leaderboardTable");
+      table.innerHTML = "";
+      data.students.forEach((s, index) => {
+        const rank = (page - 1) * limit + index + 1;
+        table.innerHTML += `
+          <tr>
+            <td>${rank}</td>
+            <td>${s.Registration_Number}</td>
+            <td>${s.Student_Name}</td>
+            <td>${s.Semester || "-"}</td>
+            <td>${s.Department || "-"}</td>
+            <td>${s.CGPA}</td>
+          </tr>
+        `;
+      });
+
+      // Render pagination
+      const pagination = document.getElementById("pagination");
+      pagination.innerHTML = "";
+      for (let i = 1; i <= Math.ceil(data.total / limit); i++) {
+        pagination.innerHTML += `<button onclick="loadLeaderboard(${i})">${i}</button>`;
+      }
+    }
+
+    // Live search (debounce)
+    let typingTimer;
+    document.getElementById("searchBox").addEventListener("input", () => {
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => loadLeaderboard(), 500);
+    });
+
+    // Init
+    loadFilters();
+    loadLeaderboard();
+  </script>
+</body>
+</html>
